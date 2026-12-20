@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>শিক্ষা সাথী – ৬ষ্ঠ থেকে ১০ম শ্রেণি</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--tx:#1b2430;--mu:#5f6b7a;--pr:#0f766e;--pr2:#e0f2f1;--bd:#dde3ea;--ok:#15803d;--no:#b91c1c;--okb:#dcfce7;--nob:#fee2e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10161d;--card:#18212b;--tx:#e8edf3;--mu:#9aa7b6;--pr:#2dd4bf;--pr2:#16332f;--bd:#2a3644;--ok:#4ade80;--no:#f87171;--okb:#12301d;--nob:#3b1717}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10161d;--card:#18212b;--tx:#e8edf3;--mu:#9aa7b6;--pr:#2dd4bf;--pr2:#16332f;--bd:#2a3644;--ok:#4ade80;--no:#f87171;--okb:#12301d;--nob:#3b1717}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0}h2{font-size:18px;margin:14px 0 8px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+select{flex:1}input{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 14px}
+button.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p{color:#06201c}}
+.tabs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap}.tabs button.on{background:var(--pr2);border-color:var(--pr);color:var(--pr);font-weight:700}
+.ch{display:block;width:100%;text-align:left;margin:6px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}.opt.sel{border-color:var(--pr);background:var(--pr2)}
+.ex{font-size:14px;color:var(--mu);margin-top:6px}
+.ans{white-space:pre-wrap}
+details{border-top:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font-weight:600}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.err{color:var(--no)}.mu{color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="w">
+<div id="inst" class="card bar" style="display:none"><span>📲 ফোনে অ্যাপ হিসেবে ইনস্টল করুন</span><button class="p">ইনস্টল</button></div>
+<h1>📚 শিক্ষা সাথী</h1>
+<p class="sub">৬ষ্ঠ – ১০ম শ্রেণি · সব বিষয় · প্রশ্ন খোঁজা, MCQ, সাজেশন ও পরীক্ষা</p>
+<div class="card row">
+<select id="cls"></select><select id="sub"></select>
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+</div>
+<script>
+window.DATA={};window.add=(cs,sub,chs)=>{[].concat(cs).forEach(c=>{((DATA[c]=DATA[c]||{})[sub]=DATA[c][sub]||[]).push(...chs.map(x=>({n:x[0],m:x[1].map(q=>({q:q[0],o:q[1],a:q[2],e:q[3]||""})),s:x[2].map(a=>({q:a[0],a:a[1]})),b:(x[3]||[]).map(a=>({q:a[0],a:a[1]}))})))})};
+</script>
+<script src="data/science.js"></script>
+<script src="data/math-ict.js"></script>
+<script src="data/language-social.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const CLS=["৬ষ্ঠ","৭ম","৮ম","৯ম","১০ম"];
+const S={cls:"৯ম",sub:"",tab:"search",ch:null};
+const TABS=[["search","🔎 প্রশ্ন খুঁজুন"],["chap","📖 অধ্যায়"],["exam","📝 পরীক্ষা"]];
+let quiz=null,timer=null;
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const subsOf=c=>Object.keys(DATA[c]||{});
+function init(){
+ $("#cls").innerHTML=CLS.map(c=>`<option ${c===S.cls?"selected":""}>${c}</option>`).join("");
+ $("#cls").onchange=e=>{S.cls=e.target.value;fillSubs();S.ch=null;render()};
+ $("#sub").onchange=e=>{S.sub=e.target.value;S.ch=null;render()};
+ fillSubs();
+ $("#tabs").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
+ $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;stopT();render()}};
+ render();
+}
+function fillSubs(){const L=subsOf(S.cls);$("#sub").innerHTML=L.length?L.map(s=>`<option>${esc(s)}</option>`).join(""):"<option>(এই শ্রেণির ডেটা নেই)</option>";S.sub=L[0]||""}
+const chaps=()=>(DATA[S.cls]||{})[S.sub]||[];
+function render(){
+ [...$("#tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab));
+ $("#view").onclick=null;({search:vSearch,chap:vChap,exam:vExam})[S.tab]();
+}
+/* ---- Search (সব শ্রেণি ও বিষয়ে) ---- */
+const STOP="কী কি কোনটি কোন কত এর ও হলো হল লেখ কাকে বলে কে কেন কীভাবে হয় এবং করো কর বর্ণনা কর".split(" ");
+const norm=t=>String(t).replace(/[?।,.;:!()\-]/g," ").toLowerCase();
+let INDEX=null;
+function buildIndex(){
+ INDEX=[];
+ for(const c in DATA)for(const s in DATA[c])DATA[c][s].forEach(ch=>{
+  ch.m.forEach(x=>INDEX.push({t:"mcq",c,s,ch:ch.n,x,txt:norm(x.q+" "+x.o.join(" "))}));
+  ch.s.forEach(x=>INDEX.push({t:"short",c,s,ch:ch.n,x,txt:norm(x.q+" "+x.a)}));
+  ch.b.forEach(x=>INDEX.push({t:"broad",c,s,ch:ch.n,x,txt:norm(x.q+" "+x.a)}));
+ });
+}
+function vSearch(){
+ $("#view").innerHTML=`<div class="card"><div class="row"><input id="q" placeholder="প্রশ্ন বা কীওয়ার্ড লিখুন… (যেমন: সালফিউরিক এসিড)"><button class="p" id="go">খুঁজুন</button></div>
+ <p class="sub" style="margin-top:8px">সব শ্রেণি ও সব বিষয়ের ডেটা থেকে খোঁজা হবে (ইন্টারনেট ছাড়াই)</p></div><div id="out"></div>`;
+ const run=()=>{
+  if(!INDEX)buildIndex();
+  const tk=norm($("#q").value).split(/\s+/).filter(w=>w&&!STOP.includes(w));
+  const o=$("#out");if(!tk.length){o.innerHTML="";return}
+  const r=INDEX.map(i=>({i,sc:tk.filter(w=>i.txt.includes(w)).length+(i.x.q&&norm(i.x.q).includes(tk[0])?.5:0)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,15);
+  if(!r.length){o.innerHTML=`<div class="card mu">কোনো ফল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>`;return}
+  o.innerHTML=r.map(({i})=>{
+   const tag={mcq:"MCQ",short:"সংক্ষিপ্ত",broad:"রচনামূলক"}[i.t];
+   const a=i.t==="mcq"?`<div class="opt ok">✔ ${esc(i.x.o[i.x.a])}</div>${i.x.e?`<div class="ex">${esc(i.x.e)}</div>`:""}<div class="ex">বিকল্প: ${i.x.o.map(esc).join(" · ")}</div>`:`<p class="ans">${esc(i.x.a)}</p>`;
+   return `<div class="card"><div class="ex">${esc(i.c)} · ${esc(i.s)} · ${esc(i.ch)} · ${tag}</div><b>${esc(i.x.q)}</b>${a}</div>`}).join("");
+ };
+ $("#go").onclick=run;$("#q").onkeydown=e=>{if(e.key==="Enter")run()};
+}
+/* ---- Chapters ---- */
+function vChap(){
+ const v=$("#view"),L=chaps();
+ if(!L.length){v.innerHTML=`<div class="card mu">এই শ্রেণি/বিষয়ের ডেটা এখনো যোগ হয়নি।</div>`;return}
+ if(S.ch!==null)return vChDetail(L[S.ch]);
+ v.innerHTML=`<h2>${esc(S.cls)} · ${esc(S.sub)}</h2>`+L.map((c,i)=>`<button class="ch" data-i="${i}">${bn(i+1)}. ${esc(c.n)} <span class="mu">(MCQ ${bn(c.m.length)} · সংক্ষিপ্ত ${bn(c.s.length)} · রচনামূলক ${bn(c.b.length)})</span></button>`).join("");
+ v.onclick=e=>{const b=e.target.closest(".ch");if(b){S.ch=+b.dataset.i;render()}};
+}
+function vChDetail(c){
+ $("#view").innerHTML=`<button id="back">← অধ্যায় তালিকা</button><h2>${esc(c.n)}</h2>
+ <div class="row"><button class="p" data-k="m">MCQ অনুশীলন</button><button class="p" data-k="s">সংক্ষিপ্ত প্রশ্ন</button><button class="p" data-k="b">রচনামূলক সাজেশন</button></div><div id="out"></div>`;
+ $("#back").onclick=()=>{S.ch=null;stopT();render()};
+ $("#view").onclick=e=>{
+  const k=e.target.dataset.k;if(!k)return;const o=$("#out");
+  if(k==="m"){if(!c.m.length){o.innerHTML=`<div class="card mu">এই অধ্যায়ে MCQ নেই।</div>`;return}startQuiz(shuf(c.m),"practice",o)}
+  else{const L=c[k];o.innerHTML=L.length?`<div class="card">`+L.map((x,i)=>`<details><summary>${bn(i+1)}. ${esc(x.q)}</summary><p class="ans">${esc(x.a)}</p></details>`).join("")+`</div>`:`<div class="card mu">এই অংশে ডেটা নেই।</div>`}
+ };
+}
+/* ---- Exam ---- */
+function vExam(){
+ const L=chaps(),v=$("#view");
+ if(!L.length){v.innerHTML=`<div class="card mu">এই শ্রেণি/বিষয়ের ডেটা এখনো যোগ হয়নি।</div>`;return}
+ v.innerHTML=`<div class="card"><h2 style="margin-top:0">MCQ পরীক্ষা</h2><p class="sub">${esc(S.cls)} · ${esc(S.sub)}</p>
+ <div class="row"><select id="mode"><option value="sub">বিষয়ভিত্তিক (সব অধ্যায়)</option><option value="ch">অধ্যায়ভিত্তিক</option></select>
+ <select id="cnt"><option value="10">১০টি</option><option value="20">২০টি</option><option value="30">৩০টি</option><option value="999">সব প্রশ্ন</option></select></div>
+ <div id="chsel" style="margin-top:8px"></div><button class="p" id="st" style="margin-top:10px">পরীক্ষা শুরু করুন</button></div><div id="out"></div>`;
+ $("#mode").onchange=()=>{$("#chsel").innerHTML=$("#mode").value==="ch"?`<select id="cc" style="width:100%">${L.map((c,i)=>`<option value="${i}">${esc(c.n)}</option>`).join("")}</select>`:""};
+ $("#st").onclick=()=>{
+  const pool=$("#mode").value==="ch"?L[+$("#cc").value].m:L.flatMap(c=>c.m);
+  if(!pool.length){$("#out").innerHTML=`<div class="card err">এখানে MCQ নেই।</div>`;return}
+  startQuiz(shuf(pool).slice(0,+$("#cnt").value),"exam",$("#out"));
+ };
+}
+/* ---------- Quiz engine ---------- */
+function stopT(){if(timer){clearInterval(timer);timer=null}}
+function startQuiz(q,mode,o){
+ q=(q||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>1&&Number.isInteger(x.a));
+ if(!q.length){o.innerHTML=`<div class="card err">প্রশ্ন তৈরি হয়নি, আবার চেষ্টা করুন।</div>`;return}
+ quiz={q,mode,ans:Array(q.length).fill(null),done:false,left:q.length*60,o};
+ stopT();
+ if(mode==="exam"){timer=setInterval(()=>{quiz.left--;const t=$("#tm");if(t)t.textContent=fmt(quiz.left);if(quiz.left<=0)submit()},1000)}
+ drawQuiz();
+}
+const fmt=s=>bn(String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"));
+function drawQuiz(){
+ const {q,mode,ans,done,o}=quiz;
+ const reveal=done||mode==="practice";
+ let h=`<div class="card bar"><span>${mode==="exam"?"📝 পরীক্ষা":"✍️ অনুশীলন"}</span>${mode==="exam"&&!done?`<span>⏱ <b id="tm">${fmt(quiz.left)}</b></span>`:""}</div>`;
+ q.forEach((x,i)=>{
+  h+=`<div class="card"><b>${bn(i+1)}. ${esc(x.q)}</b>`+x.o.map((t,j)=>{
+   let c="opt";
+   if(reveal&&ans[i]!==null){if(j===x.a)c+=" ok";else if(j===ans[i])c+=" no"}
+   else if(ans[i]===j)c+=" sel";
+   return `<button class="${c}" data-i="${i}" data-j="${j}">${"কখগঘ"[j]||""}) ${esc(t)}</button>`}).join("");
+  if(reveal&&(ans[i]!==null||done))h+=`<div class="ex">✔ সঠিক উত্তর: ${"কখগঘ"[x.a]||""}${x.e?" — "+esc(x.e):""}</div>`;
+  h+=`</div>`;
+ });
+ if(mode==="exam"&&!done)h+=`<button class="p" id="sb" style="width:100%">জমা দিন</button>`;
+ if(done){const s=q.filter((x,i)=>ans[i]===x.a).length;h=`<div class="card bar"><span>ফলাফল</span><span style="font-size:22px">${bn(s)} / ${bn(q.length)}</span></div>`+h.replace(/^<div class="card bar">.*?<\/div>/,"")}
+ o.innerHTML=h;
+ o.onclick=e=>{
+  const b=e.target.closest(".opt");
+  if(b&&!quiz.done){const i=+b.dataset.i;if(quiz.mode==="practice"&&quiz.ans[i]!==null)return;quiz.ans[i]=+b.dataset.j;drawQuiz()}
+  if(e.target.id==="sb"){submit()}
+ };
+}
+function submit(){stopT();quiz.done=true;drawQuiz();window.scrollTo({top:0,behavior:"smooth"})}
+let dp=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("#inst").style.display="flex"});
+$("#inst button").onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$("#inst").style.display="none"};
+addEventListener("appinstalled",()=>{$("#inst").style.display="none"});
+init();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
